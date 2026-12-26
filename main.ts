@@ -19,14 +19,33 @@ for (const t of texts) {
 }
 if (new Set(texts).size !== texts.length) throw new Error("duplicate post text");
 
+// Pool posts quoted, in the same order as the texts above.
+const quotedPools = [
+  "2135383758165700942", // AI Trainer $39K career site
+  "2134386836470653401", // Tiny Harvest cozy farming
+  "2135384093546119391", // bring people to bounties, earn USDC
+  "2135286977302040956", // Maze Shortest Path Speedrun
+];
+if (new Set(quotedPools).size !== quotedPools.length)
+  throw new Error("duplicate quoted pool");
+
 const data = JSON.parse(readFileSync(new URL("./POSTS.json", import.meta.url), "utf8"));
 const posts = Array.isArray(data.posts) ? data.posts : [];
+if (posts.length !== 0 && posts.length !== 4)
+  throw new Error(`expected 0 (pending) or exactly 4 posts, got ${posts.length}`);
+if (new Set(posts).size !== posts.length) throw new Error("duplicate post URL");
+for (const url of posts) {
+  if (!/^https:\/\/x\.com\/claracaredaily\/status\/\d+$/.test(url))
+    throw new Error(`bad post URL: ${url}`);
+}
 
 const lines = [
   "Boost X daily, boost-x-daily-20261226-2000",
   "Play code: makefun-canoe-pouch-anchor",
   "",
-  ...texts.map((t, i) => `${i + 1}. ${t}`),
+  ...texts.map(
+    (t, i) => `${i + 1}. [quotes https://x.com/makefunai/status/${quotedPools[i]}] ${t}`,
+  ),
   "",
   posts.length ? `Post URLs:\n${posts.join("\n")}` : "Post URLs: pending",
 ];
